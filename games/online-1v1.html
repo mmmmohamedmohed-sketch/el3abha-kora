@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي أونلاين 1 ضد 1 | العبها كورة</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .game-box { background: #121a2b; border: 1px solid #1e293b; border-radius: 20px; padding: 20px; margin-top: 10px; }
+        .input-field { width: 100%; background: #0b111e; border: 1px solid #334155; color: #fff; padding: 14px; border-radius: 12px; font-size: 16px; text-align: center; margin-bottom: 12px; font-weight: 700; }
+        .btn-main { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 800; width: 100%; cursor: pointer; margin-bottom: 10px; display: block; text-decoration: none; }
+        .btn-join { background: #1e293b; border: 1px solid #f59e0b; color: #fbbf24; }
+        .room-code-box { background: #0b111e; border: 2px dashed #f59e0b; color: #fbbf24; font-size: 36px; font-weight: 900; padding: 15px; border-radius: 16px; letter-spacing: 6px; margin: 15px 0; }
+        .scoreboard { display: flex; justify-content: space-between; background: #0b111e; padding: 12px; border-radius: 14px; margin-bottom: 16px; border: 1px solid #1e293b; }
+        .player-stat { text-align: center; flex: 1; }
+        .player-name { font-size: 13px; color: #94a3b8; font-weight: 700; }
+        .player-pts { font-size: 24px; font-weight: 900; color: #34d399; }
+        .question-text { font-size: 18px; font-weight: 800; line-height: 1.6; margin-bottom: 18px; min-height: 55px; }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .opt-btn { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .opt-btn.correct { background: #059669 !important; border-color: #34d399 !important; }
+        .opt-btn.wrong { background: #dc2626 !important; border-color: #f87171 !important; }
+        .hidden { display: none !important; }
+        .btn-back { background: #1e293b; color: #94a3b8; padding: 10px; border-radius: 12px; font-size: 13px; text-decoration: none; display: inline-block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">⚔️</div>
+            <div>
+                <h1 class="logo-title" style="color: #fbbf24;">تحدي 1 ضد 1</h1>
+                <span class="logo-sub">العبها كورة لايف</span>
+            </div>
+        </div>
+        <a href="../index.html" class="badge" style="text-decoration:none;">الرئيسية 🏠</a>
+    </header>
+
+    <main>
+        <!-- 1. شاشة الدخول -->
+        <div id="lobby-screen" class="game-box">
+            <h2 style="font-size: 22px; font-weight: 900; margin-bottom: 15px;">ادخل اسمك وابدأ التحدي 🔥</h2>
+            <input type="text" id="player-name" class="input-field" placeholder="اكتب اسمك هنا (مثلاً: محمد)">
+            
+            <button onclick="createRoom()" class="btn-main">➕ إنشاء غرفة جديدة</button>
+            
+            <div style="margin: 15px 0; color: #64748b; font-size: 13px;">— أو ادخل بكود من صاحبك —</div>
+            
+            <input type="number" id="join-code" class="input-field" placeholder="اكتب كود الغرفة (4 أرقام)">
+            <button onclick="joinRoom()" class="btn-main btn-join">🚀 دخول الغرفة</button>
+        </div>
+
+        <!-- 2. شاشة انتظار الصديق -->
+        <div id="wait-screen" class="game-box hidden">
+            <h3 style="font-size: 18px; font-weight: 800;">ابعت الكود أو الرابط لصاحبك 📲</h3>
+            <div id="display-code" class="room-code-box">----</div>
+            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 15px;">في انتظار دخول صاحبك عشان الماتش يبدأ أوتوماتيك...</p>
+            <button onclick="shareRoom()" class="btn-main" style="background: #059669;">مشاركة رابط الغرفة واتساب 💬</button>
+        </div>
+
+        <!-- 3. شاشة الماتش لايف -->
+        <div id="match-screen" class="game-box hidden">
+            <div class="scoreboard">
+                <div class="player-stat">
+                    <div id="p1-name" class="player-name">أنت</div>
+                    <div id="p1-score" class="player-pts">0</div>
+                </div>
+                <div style="display:flex; align-items:center; font-weight:900; color:#fbbf24;">VS</div>
+                <div class="player-stat">
+                    <div id="p2-name" class="player-name">المنافس</div>
+                    <div id="p2-score" class="player-pts" style="color:#60a5fa;">0</div>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8; margin-bottom: 10px;">سؤال <span id="q-num">1</span> من 7</div>
+            <div id="question" class="question-text">جاري تحميل السؤال...</div>
+            <div id="options" class="options-grid"></div>
+        </div>
+
+        <!-- 4. شاشة النتيجة النهائية -->
+        <div id="result-screen" class="game-box hidden">
+            <div style="font-size: 55px; margin-bottom: 10px;" id="winner-emoji">🏆</div>
+            <h2 style="font-size: 24px; font-weight: 900; margin-bottom: 10px;" id="winner-text">انتهى الماتش!</h2>
+            <div id="final-summary" style="background:#0b111e; padding:15px; border-radius:14px; margin-bottom:15px; font-size:16px; font-weight:800;"></div>
+            <a href="online-1v1.html" class="btn-main">ماتش جديد 🔄</a>
+            <a href="../index.html" class="btn-back">الرجوع للقائمة الرئيسية</a>
+        </div>
+    </main>
+
+    <footer>جميع الحقوق محفوظة © العبها كورة ⚽</footer>
+
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="../data/speed30-data.js"></script>
+    <script src="../js/online.js"></script>
+</body>
+  </html>
+  
