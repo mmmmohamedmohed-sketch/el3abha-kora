@@ -4,79 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>العبها كورة | تحديات وألعاب كرة القدم</title>
-    <script src="https://tailwindcss.com"></script>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #080c14; }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="text-white min-h-screen flex flex-col justify-between">
+<body>
 
-    <!-- الهيدر -->
-    <header class="p-5 flex justify-between items-center border-b border-gray-800/80 bg-[#0d1320] sticky top-0 z-10">
-        <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center justify-center text-xl">
-                ⚽
-            </div>
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">⚽</div>
             <div>
-                <h1 class="text-xl font-black text-emerald-400 leading-none">العبها كورة</h1>
-                <span class="text-[10px] text-gray-400">منصة التحديات الكروية</span>
+                <h1 class="logo-title">العبها كورة</h1>
+                <span class="logo-sub">منصة التحديات الكروية</span>
             </div>
         </div>
-        <span class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-3 py-1 rounded-full font-bold">الإصدار 1.0</span>
+        <span class="badge">الإصدار 1.0</span>
     </header>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="flex-1 flex flex-col items-center justify-center p-5 text-center max-w-md mx-auto w-full">
-        <div class="mb-7">
-            <span class="inline-block bg-amber-500/10 text-amber-400 text-xs font-bold px-3 py-1 rounded-full mb-2 border border-amber-500/20">
-                🔥 تحدى نفسك وصحابك
-            </span>
-            <h2 class="text-3xl font-black mb-2">أثبت إنك حريف كورة</h2>
-            <p class="text-gray-400 text-sm">اختار نمط اللعب وورينا معلوماتك في الساحرة المستديرة</p>
+    <main>
+        <div>
+            <span class="hero-tag">🔥 تحدى نفسك وصحابك</span>
+            <h2 class="hero-title">أثبت إنك حريف كورة</h2>
+            <p class="hero-desc">اختار نمط اللعب وورينا معلوماتك في الساحرة المستديرة</p>
         </div>
 
-        <!-- كروت أنماط اللعب -->
-        <div class="w-full space-y-3.5">
-            <button onclick="selectMode('30sec')" class="w-full bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 p-4 rounded-2xl shadow-lg shadow-emerald-950/50 flex items-center justify-between transition transform active:scale-95">
-                <div class="text-right">
-                    <h3 class="text-lg font-extrabold text-white">⏱️ تحدي الـ 30 ثانية</h3>
-                    <p class="text-xs text-emerald-100 mt-0.5">جاوب على أكبر عدد لعيبة قبل ما الوقت يخلص</p>
+        <div class="modes-list">
+            <a href="games/speed30.html" class="mode-card featured">
+                <div class="mode-info">
+                    <h3>⏱️ تحدي الـ 30 ثانية</h3>
+                    <p>جاوب على أكبر عدد لعيبة قبل ما الوقت يخلص</p>
                 </div>
-                <span class="text-2xl bg-black/20 w-11 h-11 rounded-xl flex items-center justify-center">⚡</span>
-            </button>
+                <span class="mode-icon">العب الآن ⚡</span>
+            </a>
 
-            <button onclick="selectMode('online')" class="w-full bg-[#121a2b] border border-gray-800 hover:border-amber-500/60 p-4 rounded-2xl flex items-center justify-between transition transform active:scale-95">
-                <div class="text-right">
-                    <h3 class="text-lg font-extrabold text-amber-400">⚔️ تحدي أونلاين (1 ضد 1)</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">اعمل غرفة وابعت اللينك لصاحبك لايف</p>
+            <div onclick="alert('النمط ده في المرحلة التالتة، نخلص تحدي الـ 30 ثانية الأول!')" class="mode-card online">
+                <div class="mode-info">
+                    <h3>⚔️ تحدي أونلاين (1 ضد 1)</h3>
+                    <p>اعمل غرفة وابعت اللينك لصاحبك لايف</p>
                 </div>
-                <span class="text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg font-bold">المرحلة 3</span>
-            </button>
+                <span class="mode-icon">قريباً</span>
+            </div>
 
-            <button onclick="selectMode('hard')" class="w-full bg-[#121a2b] border border-gray-800 hover:border-blue-500/60 p-4 rounded-2xl flex items-center justify-between transition transform active:scale-95">
-                <div class="text-right">
-                    <h3 class="text-lg font-extrabold text-blue-400">🕵️‍♂️ خمن اللاعب الصعب</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">لعيبة منسية، مسيرة أندية، وصور مشوشة</p>
+            <div onclick="alert('النمط ده في المرحلة التانية، نخلص تحدي الـ 30 ثانية الأول!')" class="mode-card hard">
+                <div class="mode-info">
+                    <h3>🕵️‍♂️ خمن اللاعب الصعب</h3>
+                    <p>لعيبة منسية، مسيرة أندية، وصور مشوشة</p>
                 </div>
-                <span class="text-[11px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg font-bold">المرحلة 2</span>
-            </button>
+                <span class="mode-icon">قريباً</span>
+            </div>
         </div>
     </main>
 
-    <!-- الفوتر -->
-    <footer class="p-4 text-center text-gray-500 text-xs border-t border-gray-900">
+    <footer>
         جميع الحقوق محفوظة © العبها كورة ⚽
     </footer>
 
-    <script>
-        function selectMode(mode) {
-            if(mode === '30sec') {
-                alert('عاش يا بطل! موقع "العبها كورة" شغال 100% من غير شاشة سودا. الخطوة الجاية هنبرمج تحدي الـ 30 ثانية!');
-            } else {
-                alert('النمط ده مجهزينه في الخطة وهنضيفه خطوة بخطوة بعد ما نخلص تحدي الـ 30 ثانية!');
-            }
-        }
-    </script>
 </body>
 </html>
