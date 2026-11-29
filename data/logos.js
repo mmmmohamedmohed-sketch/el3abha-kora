@@ -1,44 +1,48 @@
-// قاموس شعارات الأندية الرسمية
+// قاموس شعارات الأندية الرسمية (PNG سريع ومفتوح)
 const clubLogos = {
-    "ريال مدريد": "https://wikimedia.org",
-    "برشلونة": "https://wikimedia.org",
-    "ليفربول": "https://wikimedia.org",
-    "مانشستر سيتي": "https://wikimedia.org",
-    "مانشستر يونايتد": "https://wikimedia.org",
-    "أرسنال": "https://wikimedia.org",
-    "تشيلسي": "https://wikimedia.org",
-    "توتنهام": "https://wikimedia.org",
-    "بايرن ميونخ": "https://wikimedia.org",
-    "بوروسيا دورتموند": "https://wikimedia.org",
-    "باريس سان جيرمان": "https://wikimedia.org",
-    "يوفنتوس": "https://wikimedia.org",
-    "إنتر ميلان": "https://wikimedia.org",
-    "ميلان": "https://wikimedia.org",
-    "روما": "https://wikimedia.org",
-    "نابولي": "https://wikimedia.org",
-    "أتلتيكو مدريد": "https://wikimedia.org",
-    "الأهلي": "https://wikimedia.org",
-    "الزمالك": "https://wikimedia.org",
-    "النصر": "https://wikimedia.org",
-    "الهلال": "https://wikimedia.org",
-    "إنتر ميامي": "https://wikimedia.org",
-    "أياكس": "https://wikimedia.org",
-    "بنفيكا": "https://wikimedia.org",
-    "بورتو": "https://wikimedia.org",
-    "سبورتينغ لشبونة": "https://wikimedia.org",
-    "بازل": "https://wikimedia.org",
-    "فيورنتينا": "https://wikimedia.org",
-    "المقاولون العرب": "https://wikimedia.org",
-    "سانتوس": "https://wikimedia.org",
-    "موناكو": "https://wikimedia.org"
+    "ريال مدريد": "https://api-sports.io",
+    "برشلونة": "https://api-sports.io",
+    "أتلتيكو مدريد": "https://api-sports.io",
+    "إشبيلية": "https://api-sports.io",
+    "فالنسيا": "https://api-sports.io",
+    "ليفربول": "https://api-sports.io",
+    "مانشستر سيتي": "https://api-sports.io",
+    "مانشستر يونايتد": "https://api-sports.io",
+    "أرسنال": "https://api-sports.io",
+    "تشيلسي": "https://api-sports.io",
+    "توتنهام": "https://api-sports.io",
+    "بايرن ميونخ": "https://api-sports.io",
+    "بوروسيا دورتموند": "https://api-sports.io",
+    "باريس سان جيرمان": "https://api-sports.io",
+    "موناكو": "https://api-sports.io",
+    "ليون": "https://api-sports.io",
+    "يوفنتوس": "https://api-sports.io",
+    "إنتر ميلان": "https://api-sports.io",
+    "ميلان": "https://api-sports.io",
+    "روما": "https://api-sports.io",
+    "نابولي": "https://api-sports.io",
+    "فيورنتينا": "https://api-sports.io",
+    "الأهلي": "https://api-sports.io",
+    "الزمالك": "https://api-sports.io",
+    "المقاولون العرب": "https://api-sports.io",
+    "بيراميدز": "https://api-sports.io",
+    "النصر": "https://api-sports.io",
+    "الهلال": "https://api-sports.io",
+    "الاتحاد": "https://api-sports.io",
+    "إنتر ميامي": "https://api-sports.io",
+    "أياكس": "https://api-sports.io",
+    "بنفيكا": "https://api-sports.io",
+    "بورتو": "https://api-sports.io",
+    "سبورتينغ لشبونة": "https://api-sports.io",
+    "بازل": "https://api-sports.io",
+    "سانتوس": "https://api-sports.io"
 };
 
-// دالة تجيب اللوجو أو تحط أيقونة درع لو النادي مش في القائمة
 function getClubLogoHTML(clubName) {
     const cleanName = clubName.trim();
     const logoUrl = clubLogos[cleanName];
     if (logoUrl) {
-        return `<img src="${logoUrl}" alt="${cleanName}" style="width:36px; height:36px; object-fit:contain; display:block; margin:0 auto 5px auto; background:#fff; padding:3px; border-radius:8px;">`;
+        return `<img src="${logoUrl}" alt="${cleanName}" onerror="this.outerHTML='<div style=font-size:24px;margin-bottom:4px>🛡️</div>'" style="width:38px; height:38px; object-fit:contain; display:block; margin:0 auto 6px auto; background:#fff; padding:3px; border-radius:8px;">`;
     }
     return `<div style="font-size:24px; margin-bottom:4px;">🛡️</div>`;
 }
