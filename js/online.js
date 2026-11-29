@@ -50,7 +50,7 @@ async function createRoom() {
             body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
 
-        if (!res.ok) throw new Error("خطأ في السيرفر");
+        if (!res.ok) throw new Error("تأكد من جدول rooms");
 
         document.getElementById('display-code').innerText = roomCode;
         startListening();
@@ -94,11 +94,13 @@ async function joinRoom() {
         roomData.p2 = { name: myName, score: 0, done: false };
         roomData.status = "playing";
 
-        await fetch(SUPABASE_URL, {
-            method: 'POST',
+        const updateRes = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
+            method: 'PATCH',
             headers: headers,
-            body: JSON.stringify({ id: Number(roomCode), data: roomData })
+            body: JSON.stringify({ data: roomData })
         });
+
+        if (!updateRes.ok) throw new Error("فشل تحديث الغرفة");
 
         startListening();
     } catch (err) {
@@ -159,10 +161,10 @@ async function updateMyState(updates) {
     const roomData = rows[0].data;
     roomData[myRole] = { ...roomData[myRole], ...updates };
 
-    await fetch(SUPABASE_URL, {
-        method: 'POST',
+    await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
+        method: 'PATCH',
         headers: headers,
-        body: JSON.stringify({ id: Number(roomCode), data: roomData })
+        body: JSON.stringify({ data: roomData })
     });
 }
 
@@ -242,5 +244,5 @@ function shareRoom() {
         navigator.clipboard.writeText(text);
         alert('تم نسخ رابط الغرفة والكود! ابعته لصاحبك على واتساب دلوقتي 🔥');
     }
-            }
+        }
         
