@@ -1,12 +1,15 @@
 // ربط بسيرفر Firebase الخاص بك
 const firebaseConfig = {
-    databaseURL: "https://el3abha-kora-default-rtdb.firebaseio.com/"
+    databaseURL: "https://firebaseio.com"
 };
-firebase.initializeApp(firebaseConfig);
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 const db = firebase.database();
 
 let roomCode = "";
-let myRole = ""; // p1 or p2
+let myRole = "";
 let myName = "";
 let currentQ = 0;
 let myScore = 0;
@@ -15,33 +18,44 @@ let canAnswer = true;
 const totalQuestions = 7;
 
 // قراءة الكود لو جاي من رابط مباشر
-window.onload = () => {
+window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) {
         document.getElementById('join-code').value = params.get('room');
     }
-};
+});
 
 function createRoom() {
     myName = document.getElementById('player-name').value.trim() || "لاعب 1";
     roomCode = Math.floor(1000 + Math.random() * 9000).toString();
     myRole = "p1";
 
-    // اختيار 7 أسئلة عشوائية للماتش
+    // التحقق من وجود ملف الأسئلة
+    if (typeof speed30Questions === 'undefined') {
+        alert("خطأ: ملف الأسئلة مش محمل! تأكد من وجود data/speed30-data.js");
+        return;
+    }
+
     matchQuestions = [...speed30Questions].sort(() => Math.random() - 0.5).slice(0, totalQuestions);
+
+    // إظهار شاشة الانتظار فوراً
+    document.getElementById('lobby-screen').classList.add('hidden');
+    document.getElementById('wait-screen').classList.remove('hidden');
+    document.getElementById('display-code').innerText = "جاري الإنشاء...";
 
     db.ref('rooms/' + roomCode).set({
         p1: { name: myName, score: 0, done: false },
         p2: null,
         questions: matchQuestions,
         status: "waiting"
+    }).then(() => {
+        document.getElementById('display-code').innerText = roomCode;
+        listenToRoom();
+    }).catch((error) => {
+        alert("مشكلة في الاتصال بالسيرفر: " + error.message);
+        document.getElementById('wait-screen').classList.add('hidden');
+        document.getElementById('lobby-screen').classList.remove('hidden');
     });
-
-    document.getElementById('lobby-screen').classList.add('hidden');
-    document.getElementById('wait-screen').classList.remove('hidden');
-    document.getElementById('display-code').innerText = roomCode;
-
-    listenToRoom();
 }
 
 function joinRoom() {
@@ -53,7 +67,7 @@ function joinRoom() {
         return;
     }
 
-    db.ref('rooms/' + roomCode).once('value', (snapshot) => {
+    db.ref('rooms/' + roomCode).once('value').then((snapshot) => {
         const data = snapshot.val();
         if (!data) {
             alert("الغرفة غير موجودة! تأكد من الكود.");
@@ -70,9 +84,11 @@ function joinRoom() {
         db.ref('rooms/' + roomCode).update({
             p2: { name: myName, score: 0, done: false },
             status: "playing"
+        }).then(() => {
+            listenToRoom();
         });
-
-        listenToRoom();
+    }).catch((error) => {
+        alert("خطأ أثناء الدخول: " + error.message);
     });
 }
 
@@ -81,24 +97,22 @@ function listenToRoom() {
         const data = snapshot.val();
         if (!data) return;
 
-        // أول ما اللاعب التاني يدخل الماتش يبدأ عند الاتنين
-        if (data.status === "playing" && !document.getElementById('wait-screen').classList.contains('hidden')) {
+        if (data.status === "playing") {
             document.getElementById('wait-screen').classList.add('hidden');
-            startMatch(data);
-        }
-        if (data.status === "playing" && !document.getElementById('lobby-screen').classList.contains('hidden')) {
             document.getElementById('lobby-screen').classList.add('hidden');
-            startMatch(data);
+            
+            if (document.getElementById('match-screen').classList.contains('hidden') && 
+                document.getElementById('result-screen').classList.contains('hidden')) {
+                startMatch(data);
+            }
         }
 
-        // تحديث النقاط لايف
         if (data.p1 && data.p2) {
             document.getElementById('p1-name').innerText = data.p1.name;
             document.getElementById('p1-score').innerText = data.p1.score;
             document.getElementById('p2-name').innerText = data.p2.name;
             document.getElementById('p2-score').innerText = data.p2.score;
 
-            // لو الاتنين خلصوا الأسئلة اعرض النتيجة النهائية
             if (data.p1.done && data.p2.done) {
                 showFinalResult(data);
             }
@@ -189,5 +203,4 @@ function shareRoom() {
         navigator.clipboard.writeText(text);
         alert('تم نسخ رابط الغرفة والكود! ابعته لصاحبك على واتساب دلوقتي 🔥');
     }
-                                   }
-                                                
+        }
