@@ -1,4 +1,12 @@
-const DB_URL = "https://firebaseio.com";
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "sb_publishable_-XkIFiR2B_LiO8j8qGAkEw_Oh7LPGiV";
+
+const headers = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+};
 
 let roomCode = "";
 let myRole = "";
@@ -38,16 +46,21 @@ async function createRoom() {
     };
 
     try {
-        const res = await fetch(`${DB_URL}/${roomCode}.json`, {
-            method: 'PUT',
-            body: JSON.stringify(roomData)
+        const res = await fetch(SUPABASE_URL, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
-        if (!res.ok) throw new Error("تأكد من إعدادات Firebase");
+
+        if (!res.ok) {
+            const errText = await res.text();
+            throw new Error("خطأ في السيرفر: " + errText);
+        }
 
         document.getElementById('display-code').innerText = roomCode;
         startListening();
     } catch (err) {
-        alert("حصلت مشكلة في الاتصال: " + err.message);
+        alert("مشكلة في الاتصال: " + err.message);
         document.getElementById('wait-screen').classList.add('hidden');
         document.getElementById('lobby-screen').classList.remove('hidden');
     }
@@ -64,27 +77,30 @@ async function joinRoom() {
     }
 
     try {
-        const res = await fetch(`${DB_URL}/${roomCode}.json`);
-        const data = await res.json();
+        const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+        const rows = await res.json();
 
-        if (!data) {
+        if (!rows || rows.length === 0) {
             alert("مفيش غرفة بالكود ده! تأكد من الرقم.");
             return;
         }
-        if (data.p2) {
+
+        const roomData = rows[0].data;
+        if (roomData.p2) {
             alert("الغرفة دي فيها اتنين بيلعبوا بالفعل!");
             return;
         }
 
         myRole = "p2";
-        matchQuestions = data.questions;
+        matchQuestions = roomData.questions;
 
-        await fetch(`${DB_URL}/${roomCode}.json`, {
+        roomData.p2 = { name: myName, score: 0, done: false };
+        roomData.status = "playing";
+
+        await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
             method: 'PATCH',
-            body: JSON.stringify({
-                p2: { name: myName, score: 0, done: false },
-                status: "playing"
-            })
+            headers: headers,
+            body: JSON.stringify({ data: roomData })
         });
 
         startListening();
@@ -96,12 +112,14 @@ async function joinRoom() {
 // متابعة حالة الغرفة لايف كل ثانية
 function startListening() {
     if (pollInterval) clearInterval(pollInterval);
-    
+
     pollInterval = setInterval(async () => {
         try {
-            const res = await fetch(`${DB_URL}/${roomCode}.json`);
-            const data = await res.json();
-            if (!data) return;
+            const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+            const rows = await res.json();
+            if (!rows || rows.length === 0) return;
+
+            const data = rows[0].data;
 
             if (data.status === "playing") {
                 document.getElementById('wait-screen').classList.add('hidden');
@@ -131,12 +149,24 @@ function startListening() {
     }, 1000);
 }
 
+async function updateMyState(updates) {
+    const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+    const rows = await res.json();
+    if (!rows || rows.length === 0) return;
+
+    const roomData = rows[0].data;
+    roomData[myRole] = { ...roomData[myRole], ...updates };
+
+    await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
+        method: 'PATCH',
+        headers: headers,
+        body: JSON.stringify({ data: roomData })
+    });
+}
+
 function loadQuestion() {
     if (currentQ >= totalQuestions) {
-        fetch(`${DB_URL}/${roomCode}/${myRole}.json`, {
-            method: 'PATCH',
-            body: JSON.stringify({ done: true })
-        });
+        updateMyState({ done: true });
         document.getElementById('question').innerText = "⏳ خلصت أسئلتك! في انتظار منافسك يخلص...";
         document.getElementById('options').innerHTML = "";
         return;
@@ -169,10 +199,7 @@ function submitAnswer(selectedIdx, btn) {
     if (selectedIdx === correctIdx) {
         btn.classList.add('correct');
         myScore++;
-        fetch(`${DB_URL}/${roomCode}/${myRole}.json`, {
-            method: 'PATCH',
-            body: JSON.stringify({ score: myScore })
-        });
+        updateMyState({ score: myScore });
     } else {
         btn.classList.add('wrong');
         allBtns[correctIdx].classList.add('correct');
@@ -213,5 +240,4 @@ function shareRoom() {
         navigator.clipboard.writeText(text);
         alert('تم نسخ رابط الغرفة والكود! ابعته لصاحبك على واتساب دلوقتي 🔥');
     }
-                    }
-                                                
+}
