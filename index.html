@@ -5,6 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>العبها كورة | تحديات وألعاب كرة القدم</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .big-modes { display: flex; flex-direction: column; gap: 18px; margin-top: 20px; }
+        .big-card {
+            background: linear-gradient(145deg, #121a2b, #0f172a);
+            border: 2px solid #1e293b;
+            border-radius: 24px;
+            padding: 28px 20px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .big-card:active { transform: scale(0.97); }
+        .big-card.solo { border-color: #10b981; background: linear-gradient(145deg, #064e3b, #0f172a); }
+        .big-card.duo { border-color: #f59e0b; background: linear-gradient(145deg, #78350f, #0f172a); }
+        .big-emoji { font-size: 52px; margin-bottom: 12px; }
+        .big-title { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+        .big-desc { font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+        .big-badge { margin-top: 14px; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 800; }
+        .solo .big-badge { background: #10b981; color: #064e3b; }
+        .duo .big-badge { background: #f59e0b; color: #451a03; }
+    </style>
 </head>
 <body>
 
@@ -16,31 +42,31 @@
                 <span class="logo-sub">منصة التحديات الكروية</span>
             </div>
         </div>
-        <span class="badge">الإصدار 2.0 🔥</span>
+        <span class="badge">الإصدار 3.0 🔥</span>
     </header>
 
     <main>
         <div>
-            <span class="hero-tag">🔥 تحدى نفسك وصحابك</span>
-            <h2 class="hero-title">أثبت إنك حريف كورة</h2>
-            <p class="hero-desc">اختار نمط اللعب وورينا معلوماتك في الساحرة المستديرة</p>
+            <span class="hero-tag">🔥 جاهز للتحدي؟</span>
+            <h2 class="hero-title">اختار طريقة اللعب</h2>
+            <p class="hero-desc">العب لوحدك واكسر أرقامك، أو اتحدى صاحبك على نفس الموبايل</p>
         </div>
 
-        <div class="modes-list">
-            <a href="games/speed30.html" class="mode-card featured">
-                <div class="mode-info">
-                    <h3>⏱️ تحدي الـ 30 ثانية</h3>
-                    <p>جاوب على أكبر عدد لعيبة قبل ما الوقت يخلص</p>
-                </div>
-                <span class="mode-icon">العب الآن ⚡</span>
+        <div class="big-modes">
+            <!-- المربع الأول: العب مع نفسك -->
+            <a href="solo.html" class="big-card solo">
+                <div class="big-emoji">👤</div>
+                <div class="big-title">العب مع نفسك</div>
+                <div class="big-desc">تحديات فردية متنوعة بالصور والمعلومات لاختبار خبرتك الكروية</div>
+                <span class="big-badge">دخول الألعاب الفردية ⚡</span>
             </a>
 
-            <a href="games/guess-player.html" class="mode-card hard">
-                <div class="mode-info">
-                    <h3>🕵️‍♂️ خمن اللاعب الصعب</h3>
-                    <p>اعرف اللاعب من مسيرة أنديته بالترتيب</p>
-                </div>
-                <span class="mode-icon">العب الآن 🔥</span>
+            <!-- المربع الثاني: 2 على نفس الجهاز -->
+            <a href="duo.html" class="big-card duo">
+                <div class="big-emoji">👥</div>
+                <div class="big-title">على نفس الجهاز (1 ضد 1)</div>
+                <div class="big-desc">اكتب اسمك واسم صاحبك والعبوا بالدور والموقع يحسب مين الكسبان</div>
+                <span class="big-badge">ابدأ التحدي الثنائي ⚔️</span>
             </a>
         </div>
     </main>
