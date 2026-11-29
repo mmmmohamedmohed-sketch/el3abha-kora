@@ -30,7 +30,7 @@ async function createRoom() {
     roomCode = Math.floor(1000 + Math.random() * 9000).toString();
     myRole = "p1";
 
-    matchQuestions = [...speed30Questions].sort(() => Math.random() - 0.5).slice(0, totalQuestions);
+    matchQuestions = speed30Questions.slice().sort(() => Math.random() - 0.5).slice(0, totalQuestions);
 
     document.getElementById('lobby-screen').classList.add('hidden');
     document.getElementById('wait-screen').classList.remove('hidden');
@@ -50,7 +50,7 @@ async function createRoom() {
             body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
 
-        if (!res.ok) throw new Error("تأكد من جدول rooms");
+        if (!res.ok) throw new Error("خطأ في السيرفر");
 
         document.getElementById('display-code').innerText = roomCode;
         startListening();
@@ -82,7 +82,7 @@ async function joinRoom() {
             return;
         }
 
-        const roomData = rows[0].data;
+        const roomData = rows.at(0).data;
         if (roomData.p2) {
             alert("الغرفة دي فيها اتنين بيلعبوا بالفعل!");
             return;
@@ -94,13 +94,13 @@ async function joinRoom() {
         roomData.p2 = { name: myName, score: 0, done: false };
         roomData.status = "playing";
 
-        const updateRes = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
-            method: 'PATCH',
+        const updateRes = await fetch(SUPABASE_URL, {
+            method: 'POST',
             headers: headers,
-            body: JSON.stringify({ data: roomData })
+            body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
 
-        if (!updateRes.ok) throw new Error("فشل تحديث الغرفة");
+        if (!updateRes.ok) throw new Error("فشل الدخول للغرفة");
 
         startListening();
     } catch (err) {
@@ -120,7 +120,7 @@ function startListening() {
             const rows = await res.json();
             if (!rows || rows.length === 0) return;
 
-            const data = rows[0].data;
+            const data = rows.at(0).data;
 
             if (data.status === "playing") {
                 document.getElementById('wait-screen').classList.add('hidden');
@@ -158,13 +158,17 @@ async function updateMyState(updates) {
     const rows = await res.json();
     if (!rows || rows.length === 0) return;
 
-    const roomData = rows[0].data;
-    roomData[myRole] = { ...roomData[myRole], ...updates };
+    const roomData = rows.at(0).data;
+    if (myRole === "p1") {
+        roomData.p1 = { ...roomData.p1, ...updates };
+    } else {
+        roomData.p2 = { ...roomData.p2, ...updates };
+    }
 
-    await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
-        method: 'PATCH',
+    await fetch(SUPABASE_URL, {
+        method: 'POST',
         headers: headers,
-        body: JSON.stringify({ data: roomData })
+        body: JSON.stringify({ id: Number(roomCode), data: roomData })
     });
 }
 
@@ -178,7 +182,7 @@ function loadQuestion() {
 
     canAnswer = true;
     document.getElementById('q-num').innerText = currentQ + 1;
-    const qObj = matchQuestions[currentQ];
+    const qObj = matchQuestions.at(currentQ);
     document.getElementById('question').innerText = qObj.q;
 
     const optionsDiv = document.getElementById('options');
@@ -197,7 +201,7 @@ function submitAnswer(selectedIdx, btn) {
     if (!canAnswer) return;
     canAnswer = false;
 
-    const correctIdx = matchQuestions[currentQ].answer;
+    const correctIdx = matchQuestions.at(currentQ).answer;
     const allBtns = document.querySelectorAll('.opt-btn');
 
     if (selectedIdx === correctIdx) {
@@ -206,7 +210,7 @@ function submitAnswer(selectedIdx, btn) {
         updateMyState({ score: myScore });
     } else {
         btn.classList.add('wrong');
-        allBtns[correctIdx].classList.add('correct');
+        allBtns.item(correctIdx).classList.add('correct');
     }
 
     setTimeout(() => {
@@ -245,4 +249,4 @@ function shareRoom() {
         alert('تم نسخ رابط الغرفة والكود! ابعته لصاحبك على واتساب دلوقتي 🔥');
     }
         }
-        
+               
