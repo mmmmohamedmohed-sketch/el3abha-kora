@@ -5,7 +5,7 @@ const headers = {
     "apikey": SUPABASE_KEY,
     "Authorization": `Bearer ${SUPABASE_KEY}`,
     "Content-Type": "application/json",
-    "Prefer": "return=representation"
+    "Prefer": "resolution=merge-duplicates,return=representation"
 };
 
 let roomCode = "";
@@ -18,7 +18,6 @@ let canAnswer = true;
 let pollInterval = null;
 const totalQuestions = 7;
 
-// قراءة الكود لو جاي من رابط مباشر
 window.onload = () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) {
@@ -26,7 +25,6 @@ window.onload = () => {
     }
 };
 
-// أمر إنشاء غرفة جديدة
 async function createRoom() {
     myName = document.getElementById('create-name').value.trim() || "لاعب 1";
     roomCode = Math.floor(1000 + Math.random() * 9000).toString();
@@ -52,10 +50,7 @@ async function createRoom() {
             body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
 
-        if (!res.ok) {
-            const errText = await res.text();
-            throw new Error("خطأ في السيرفر: " + errText);
-        }
+        if (!res.ok) throw new Error("خطأ في السيرفر");
 
         document.getElementById('display-code').innerText = roomCode;
         startListening();
@@ -66,7 +61,6 @@ async function createRoom() {
     }
 }
 
-// أمر الانضمام لغرفة موجودة
 async function joinRoom() {
     myName = document.getElementById('join-name').value.trim() || "لاعب 2";
     roomCode = document.getElementById('join-code').value.trim();
@@ -77,7 +71,10 @@ async function joinRoom() {
     }
 
     try {
-        const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+        const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}&select=*`, {
+            method: 'GET',
+            headers: headers
+        });
         const rows = await res.json();
 
         if (!rows || rows.length === 0) {
@@ -97,10 +94,10 @@ async function joinRoom() {
         roomData.p2 = { name: myName, score: 0, done: false };
         roomData.status = "playing";
 
-        await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
-            method: 'PATCH',
+        await fetch(SUPABASE_URL, {
+            method: 'POST',
             headers: headers,
-            body: JSON.stringify({ data: roomData })
+            body: JSON.stringify({ id: Number(roomCode), data: roomData })
         });
 
         startListening();
@@ -109,13 +106,15 @@ async function joinRoom() {
     }
 }
 
-// متابعة حالة الغرفة لايف كل ثانية
 function startListening() {
     if (pollInterval) clearInterval(pollInterval);
 
     pollInterval = setInterval(async () => {
         try {
-            const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+            const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}&select=*`, {
+                method: 'GET',
+                headers: headers
+            });
             const rows = await res.json();
             if (!rows || rows.length === 0) return;
 
@@ -150,17 +149,20 @@ function startListening() {
 }
 
 async function updateMyState(updates) {
-    const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, { headers: headers });
+    const res = await fetch(`${SUPABASE_URL}?id=eq.${roomCode}&select=*`, {
+        method: 'GET',
+        headers: headers
+    });
     const rows = await res.json();
     if (!rows || rows.length === 0) return;
 
     const roomData = rows[0].data;
     roomData[myRole] = { ...roomData[myRole], ...updates };
 
-    await fetch(`${SUPABASE_URL}?id=eq.${roomCode}`, {
-        method: 'PATCH',
+    await fetch(SUPABASE_URL, {
+        method: 'POST',
         headers: headers,
-        body: JSON.stringify({ data: roomData })
+        body: JSON.stringify({ id: Number(roomCode), data: roomData })
     });
 }
 
@@ -240,4 +242,5 @@ function shareRoom() {
         navigator.clipboard.writeText(text);
         alert('تم نسخ رابط الغرفة والكود! ابعته لصاحبك على واتساب دلوقتي 🔥');
     }
-}
+            }
+        
