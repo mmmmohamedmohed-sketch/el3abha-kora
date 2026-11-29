@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تجربة الأونلاين | العبها كورة</title>
+    <title>اختبار الأونلاين | العبها كورة</title>
     <style>
         body { background: #0b111e; color: #fff; font-family: sans-serif; text-align: center; padding: 20px; }
         .box { background: #121a2b; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 15px; }
@@ -11,45 +11,40 @@
         button { width: 95%; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; color: #fff; }
         .btn-green { background: #059669; }
         .btn-orange { background: #d97706; }
-        #log { background: #000; color: #34d399; padding: 12px; border-radius: 10px; font-size: 13px; text-align: right; direction: ltr; margin-top: 15px; word-break: break-all; }
+        #status-box { background: #000; color: #34d399; padding: 15px; border-radius: 10px; font-size: 14px; margin-top: 15px; border: 1px solid #334155; word-break: break-all; }
     </style>
 </head>
 <body>
 
-    <h2>🧪 اختبار غرفة الأونلاين السريع</h2>
+    <h2>⚡ اختبار الغرف المباشر</h2>
 
     <div class="box">
-        <h3>1️⃣ إنشاء غرفة</h3>
-        <button class="btn-green" onclick="testCreate()">اعمل غرفة دلوقتي</button>
-        <h1 id="code-show" style="color: #34d399; letter-spacing: 5px;">----</h1>
+        <button class="btn-green" id="btn-create">1️⃣ إنشاء غرفة جديدة</button>
+        <h1 id="code-show" style="color: #34d399; letter-spacing: 5px; margin: 10px 0;">----</h1>
     </div>
 
     <div class="box">
-        <h3>2️⃣ دخول غرفة</h3>
-        <input type="number" id="room-input" placeholder="اكتب الكود اللي طلع فوق">
-        <button class="btn-orange" onclick="testJoin()">ادخل الغرفة</button>
+        <input type="number" id="room-input" placeholder="اكتب كود الغرفة هنا">
+        <button class="btn-orange" id="btn-join">2️⃣ دخول الغرفة</button>
     </div>
 
-    <div id="log">حالة الاتصال: جاهز للتجربة...</div>
+    <div id="status-box">الحالة: في انتظار ضغطتك...</div>
 
     <script>
-        const URL = "https://supabase.co";
-        const KEY = "sb_publishable_-XkIFiR2B_LiO8j8qGAkEw_Oh7LPGiV";
+        const API_LINK = "https://supabase.co";
+        const API_KEY = "sb_publishable_-XkIFiR2B_LiO8j8qGAkEw_Oh7LPGiV";
 
-        function log(msg) {
-            document.getElementById('log').innerText = msg;
-        }
-
-        async function testCreate() {
+        document.getElementById("btn-create").addEventListener("click", async function() {
+            const box = document.getElementById("status-box");
             const code = Math.floor(1000 + Math.random() * 9000);
-            log("جاري إنشاء غرفة رقم " + code + " ...");
+            box.innerText = "⏳ جاري الاتصال لإنشاء غرفة " + code + "...";
 
             try {
-                const response = await fetch(URL, {
+                const res = await fetch(API_LINK, {
                     method: "POST",
                     headers: {
-                        "apikey": KEY,
-                        "Authorization": "Bearer " + KEY,
+                        "apikey": API_KEY,
+                        "Authorization": "Bearer " + API_KEY,
                         "Content-Type": "application/json",
                         "Prefer": "return=representation"
                     },
@@ -59,45 +54,49 @@
                     })
                 });
 
-                const text = await response.text();
-                if (response.ok) {
-                    document.getElementById('code-show').innerText = code;
-                    document.getElementById('room-input').value = code;
-                    log("✅ نجح الإنشاء! رد السيرفر: " + text);
+                const result = await res.text();
+                if (res.ok) {
+                    document.getElementById("code-show").innerText = code;
+                    document.getElementById("room-input").value = code;
+                    box.innerText = "✅ تم إنشاء الغرفة بنجاح! الكود: " + code;
                 } else {
-                    log("❌ السيرفر رفض الإنشاء (" + response.status + "): " + text);
+                    box.innerText = "❌ خطأ من السيرفر (" + res.status + "): " + result;
                 }
-            } catch (error) {
-                log("❌ خطأ شبكة: " + error.message);
+            } catch (e) {
+                box.innerText = "❌ فشل الاتصال بالإنترنت: " + e.message;
             }
-        }
+        });
 
-        async function testJoin() {
-            const code = document.getElementById('room-input').value;
-            if (!code) return alert("اكتب الكود الأول!");
-            log("جاري البحث عن غرفة " + code + " ...");
+        document.getElementById("btn-join").addEventListener("click", async function() {
+            const box = document.getElementById("status-box");
+            const code = document.getElementById("room-input").value;
+            if (!code) {
+                box.innerText = "⚠️ اكتب كود الغرفة الأول!";
+                return;
+            }
+            box.innerText = "⏳ جاري البحث عن غرفة " + code + "...";
 
             try {
-                const response = await fetch(URL + "?id=eq." + code, {
+                const res = await fetch(API_LINK + "?id=eq." + code, {
                     method: "GET",
                     headers: {
-                        "apikey": KEY,
-                        "Authorization": "Bearer " + KEY
+                        "apikey": API_KEY,
+                        "Authorization": "Bearer " + API_KEY
                     }
                 });
 
-                const text = await response.text();
-                if (response.ok) {
-                    log("✅ نجح الدخول! بيانات الغرفة: " + text);
+                const result = await res.text();
+                if (res.ok) {
+                    box.innerText = "✅ تم الدخول للغرفة! البيانات: " + result;
                 } else {
-                    log("❌ فشل الدخول (" + response.status + "): " + text);
+                    box.innerText = "❌ خطأ في الدخول (" + res.status + "): " + result;
                 }
-            } catch (error) {
-                log("❌ خطأ شبكة أثناء الدخول: " + error.message);
+            } catch (e) {
+                box.innerText = "❌ فشل الاتصال: " + e.message;
             }
-        }
+        });
     </script>
 
 </body>
 </html>
-              
+               
