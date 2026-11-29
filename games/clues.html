@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي التلميحات الذكية | العبها كورة</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .game-box { background: #121a2b; border: 1px solid #1e293b; border-radius: 20px; padding: 18px; }
+        .top-bar { display: flex; justify-content: space-between; margin-bottom: 14px; font-weight: 800; }
+        .clues-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .clue-item { background: #0b111e; border-right: 4px solid #38bdf8; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: right; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-more { background: #1e293b; border: 1px dashed #38bdf8; color: #38bdf8; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 800; width: 100%; cursor: pointer; margin-bottom: 14px; }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .opt-btn { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .opt-btn.correct { background: #059669 !important; border-color: #34d399 !important; }
+        .opt-btn.wrong { background: #dc2626 !important; border-color: #f87171 !important; }
+        .hidden { display: none !important; }
+        .btn-main { background: linear-gradient(135deg, #059669, #0f766e); color: #fff; border: none; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 800; width: 100%; cursor: pointer; margin-top: 10px; display: block; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">💡</div>
+            <div>
+                <h1 class="logo-title" style="color:#38bdf8;">تحدي التلميحات</h1>
+                <span class="logo-sub">العبها كورة</span>
+            </div>
+        </div>
+        <a href="../solo.html" class="badge" style="text-decoration:none;">رجوع 🔙</a>
+    </header>
+
+    <main>
+        <div id="game-screen" class="game-box">
+            <div class="top-bar">
+                <span style="color:#34d399;">النقاط: <span id="score">0</span></span>
+                <span style="color:#fbbf24;">قيمة السؤال: <span id="q-worth">4</span> نقاط</span>
+                <span style="color:#94a3b8;"><span id="q-index">1</span> / 10</span>
+            </div>
+
+            <div id="clues-box" class="clues-list"></div>
+
+            <button id="more-clue-btn" class="btn-more" onclick="revealNextClue()">➕ اكشف تلميح إضافي (-1 نقطة)</button>
+
+            <div id="options" class="options-grid"></div>
+        </div>
+
+        <div id="end-screen" class="game-box hidden">
+            <div style="font-size: 50px; margin-bottom: 10px;">🏆</div>
+            <h2 style="font-size: 24px; font-weight: 900;">عاش يا حريف!</h2>
+            <p style="color: #94a3b8; margin: 10px 0;">مجموع نقاطك: <strong id="final-score" style="color:#34d399; font-size:24px;">0</strong> نقطة</p>
+            <a href="clues.html" class="btn-main">العب تاني 🔄</a>
+            <a href="../index.html" class="btn-main" style="background:#1e293b; margin-top:8px;">الرئيسية 🏠</a>
+        </div>
+    </main>
+
+    <footer>جميع الحقوق محفوظة © العبها كورة ⚽</footer>
+
+    <script src="../data/clues-data.js"></script>
+    <script>
+        let list = cluesPlayersData.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        let idx = 0;
+        let totalScore = 0;
+        let shownClues = 1;
+        let worth = 4;
+        let locked = false;
+
+        function loadQ() {
+            if (idx >= list.length) {
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('end-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = totalScore;
+                return;
+            }
+            locked = false;
+            shownClues = 1;
+            worth = 4;
+            document.getElementById('q-index').innerText = idx + 1;
+            document.getElementById('q-worth').innerText = worth;
+
+            const item = list.at(idx);
+            const cluesBox = document.getElementById('clues-box');
+            cluesBox.innerHTML = `<div class="clue-item">${item.clues.at(0)}</div>`;
+
+            const moreBtn = document.getElementById('more-clue-btn');
+            moreBtn.classList.remove('hidden');
+
+            const optBox = document.getElementById('options');
+            optBox.innerHTML = '';
+            item.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = opt;
+                btn.onclick = () => check(i, btn, item.answer);
+                optBox.appendChild(btn);
+            });
+        }
+
+        function revealNextClue() {
+            const item = list.at(idx);
+            if (shownClues < item.clues.length) {
+                const div = document.createElement('div');
+                div.className = 'clue-item';
+                div.innerText = item.clues.at(shownClues);
+                document.getElementById('clues-box').appendChild(div);
+                shownClues++;
+                worth = Math.max(1, worth - 1);
+                document.getElementById('q-worth').innerText = worth;
+            }
+            if (shownClues >= item.clues.length) {
+                document.getElementById('more-clue-btn').classList.add('hidden');
+            }
+        }
+
+        function check(sel, btn, corr) {
+            if (locked) return;
+            locked = true;
+            const btns = document.querySelectorAll('.opt-btn');
+            if (sel === corr) {
+                btn.classList.add('correct');
+                totalScore += worth;
+                document.getElementById('score').innerText = totalScore;
+            } else {
+                btn.classList.add('wrong');
+                btns.item(corr).classList.add('correct');
+            }
+            setTimeout(() => { idx++; loadQ(); }, 800);
+        }
+
+        loadQ();
+    </script>
+</body>
+  </html>
+  
